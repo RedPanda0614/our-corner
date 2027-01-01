@@ -26,7 +26,7 @@
   button, .cc-browser-strip, .cc-label, .cc-field,
   .cc-plan-tag, .cc-tag, .cc-player-label, .cc-memory-label,
   .cc-page-range, .cc-sync, .cc-hero-bar-status,
-  .cc-baby-bubble, .cc-skin-group
+  .cc-baby-bubble, .cc-skin-group, .cc-cu-meta, .cc-cu-meta *
 ) {
   font-family: var(--cc-font-ui) !important;
 }

@@ -16,9 +16,9 @@ const wellFormed = (x, label) => {
   assert.ok(x.en.length <= 130, `${label} en is too long`);
 };
 
-test('the bank has 360 well-formed bilingual questions', () => {
-  assert.equal(BANK.length, 360);
-  assert.deepEqual(BANK.map(b => b.id), Array.from({ length: 360 }, (_, i) => 'q' + String(i + 1).padStart(3, '0')));
+test('the bank has 450 well-formed bilingual questions', () => {
+  assert.equal(BANK.length, 450);
+  assert.deepEqual(BANK.map(b => b.id), Array.from({ length: 450 }, (_, i) => 'q' + String(i + 1).padStart(3, '0')));
   const perCat = {};
   for (const b of BANK) {
     assert.match(b.id, /^q\d{3}$/);
@@ -30,10 +30,10 @@ test('the bank has 360 well-formed bilingual questions', () => {
       assert.match(b.zh, /^你更想.+还是.+？$/, `${b.id} wyr zh`);
     }
   }
-  assert.deepEqual(perCat, { fun: 45, deep: 45, memory: 45, wyr: 45, know: 45, future: 45, week: 30, childhood: 30, food: 30 });
-  assert.equal(new Set(BANK.map(b => b.id)).size, 360);
-  assert.equal(new Set(BANK.map(b => b.en.toLowerCase())).size, 360);
-  assert.equal(new Set(BANK.map(b => b.zh)).size, 360);
+  assert.deepEqual(perCat, { fun: 60, deep: 45, memory: 45, wyr: 45, know: 45, future: 45, week: 30, childhood: 30, food: 30, quick: 30, whatif: 30, holiday: 15 });
+  assert.equal(new Set(BANK.map(b => b.id)).size, 450);
+  assert.equal(new Set(BANK.map(b => b.en.toLowerCase())).size, 450);
+  assert.equal(new Set(BANK.map(b => b.zh)).size, 450);
 });
 
 // Append-only guard. Answers point at question ids, so q001..q180 must never change. This is an FNV-1a hash of
@@ -49,7 +49,7 @@ test('the original 180 questions are unchanged (append-only)', () => {
 });
 
 test('every category has bilingual labels, including custom and weekly check-in questions', () => {
-  for (const key of ['fun', 'deep', 'memory', 'wyr', 'know', 'future', 'week', 'childhood', 'food', 'checkin', 'custom']) {
+  for (const key of ['fun', 'deep', 'memory', 'wyr', 'know', 'future', 'week', 'childhood', 'food', 'quick', 'whatif', 'holiday', 'checkin', 'custom']) {
     assert.ok(CATEGORIES[key].en && /[一-鿿]/.test(CATEGORIES[key].zh), key);
   }
 });
@@ -75,13 +75,10 @@ test('a question never comes back within 30 days, even across cycle boundaries',
 });
 
 test('no question repeats within a cycle, before or after 2026', () => {
-  const L = BANK.length;
-  for (const start of ['2026-01-01', shift('2026-01-01', L), shift('2026-01-01', -L), shift('2026-01-01', -3 * L)]) {
-    const qids = cycleQids(start);
-    assert.equal(new Set(qids).size, L, start);
-    assert.deepEqual([...qids].sort(), BANK.map(b => b.id), start);
-  }
-  assert.notDeepEqual(cycleQids('2026-01-01'), cycleQids(shift('2026-01-01', L)), 'each cycle is shuffled differently');
+  const L = BANK.length, FROM = BANK_SIZES[1].from, first = BANK_SIZES[0].size;
+  for (const start of [FROM, shift(FROM, L), shift(FROM, 2 * L)]) assert.deepEqual(cycleQids(start).sort(), BANK.map(b => b.id), start);
+  for (const start of [shift('2026-01-01', -first), shift('2026-01-01', -3 * first)]) assert.deepEqual(cycleQids(start).slice(0, first).sort(), BANK.slice(0, first).map(b => b.id), start);
+  assert.notDeepEqual(cycleQids(FROM), cycleQids(shift(FROM, L)), 'each cycle is shuffled differently');
   assert.doesNotThrow(() => bankFor('1999-12-31'));
 });
 
@@ -241,7 +238,9 @@ const range = (from, to, step = 1) => { const out = []; for (let d = from; d <= 
 // Every day's built-in question and every week's prompt from 2019 to 2032, hashed as they were before the size
 // tables existed. If it fails, a day's question moved: put the old mapping back. Do not update the expected hash.
 test('the size tables keep every day and week on the question it always had', () => {
-  assert.equal(fnv1a(range('2019-01-01', '2032-12-31').map(d => bankFor(d).qid).join(',')), '50e2a81c');
+  const first = BANK_SIZES.slice(0, 1); // the first row alone is the old mapping; the real table keeps it up to the second row's day
+  assert.equal(fnv1a(range('2019-01-01', '2032-12-31').map(d => BANK[bankIndex(d, first)].id).join(',')), '50e2a81c');
+  for (const d of range('2019-01-01', shift(BANK_SIZES[1].from, -1))) assert.equal(bankIndex(d), bankIndex(d, first), d);
   assert.equal(fnv1a(range('2019-01-07', '2032-12-27', 7).map(d => forWeek(d).qid).join(',')), '21335491');
 });
 
@@ -259,8 +258,16 @@ test('the size tables are append-only and cover the whole bank and pool', () => 
   }
 });
 
+test('the questions added in 2027 come every other day first, and nothing already asked returns until the rest are done', () => {
+  const { from, size, since } = BANK_SIZES[1], days = range(from, shift(from, size - 1)).map(d => bankIndex(d));
+  const asked = new Set(range(since, shift(from, -1)).map(d => bankIndex(d))), added = size - BANK_SIZES[0].size;
+  for (let k = 0; k < added; k++) assert.ok(days[2 * k] >= BANK_SIZES[0].size && days[2 * k + 1] < BANK_SIZES[0].size, `day ${2 * k}`);
+  assert.equal(days.slice(0, size - asked.size).some(i => asked.has(i)), false);
+  assert.deepEqual(new Set(days.slice(size - asked.size)), asked);
+});
+
 test('appending a question only changes days on or after its row', () => {
-  const FROM = '2027-03-01', grown = [...BANK_SIZES, { from: FROM, size: BANK.length + 1 }];
+  const FROM = '2029-03-01', grown = [...BANK_SIZES, { from: FROM, size: BANK.length + 1 }];
   for (const d of range('2019-01-01', shift(FROM, -1))) assert.equal(bankIndex(d, grown), bankIndex(d), d);
   // from then on the new question is in the rotation: a full cycle of the new size, no repeats, and nothing back
   // within 30 days, across the row boundary too
@@ -271,8 +278,8 @@ test('appending a question only changes days on or after its row', () => {
   around.forEach((i, n) => { if (last.has(i)) assert.ok(n - last.get(i) > 30, `${i} back after ${n - last.get(i)} days`); last.set(i, n); });
   assert.notDeepEqual(range(FROM, shift(FROM, 60)).map(d => bankIndex(d, grown)), range(FROM, shift(FROM, 60)).map(d => bankIndex(d)), 'the new row takes effect');
   // a second row later on: the days of the first added row stay as they were
-  const twice = [...grown, { from: '2028-01-03', size: BANK.length + 5 }];
-  for (const d of range('2019-01-01', '2028-01-02')) assert.equal(bankIndex(d, twice), bankIndex(d, grown), d);
+  const twice = [...grown, { from: '2030-01-03', size: BANK.length + 5 }];
+  for (const d of range('2019-01-01', '2030-01-02')) assert.equal(bankIndex(d, twice), bankIndex(d, grown), d);
 });
 
 test('appending a weekly prompt only changes weeks on or after its row', () => {
