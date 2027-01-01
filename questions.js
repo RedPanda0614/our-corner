@@ -11,6 +11,9 @@
     week: { en: 'THIS WEEK', zh: '这周' },
     childhood: { en: 'CHILDHOOD', zh: '小时候' },
     food: { en: 'FOOD', zh: '吃货' },
+    quick: { en: 'THIS OR THAT', zh: '快问快答' },
+    whatif: { en: 'WHAT IF', zh: '脑洞' },
+    holiday: { en: 'HOLIDAYS', zh: '过节' },
     checkin: { en: 'WEEKLY CHECK-IN', zh: '每周心情' }, // the weekly question (WEEKLY), never in BANK
     custom: { en: 'JUST FOR YOU', zh: '私房题' }
   };
@@ -391,7 +394,97 @@
     { id: 'q357', cat: 'food', en: "Which dessert can you never say no to?", zh: '有什么甜品，是你永远无法拒绝的？' },
     { id: 'q358', cat: 'food', en: "What's a dish you think tastes even better the next day?", zh: '有什么菜你觉得隔夜再吃反而更香？' },
     { id: 'q359', cat: 'food', en: "What's the first thing you want to eat when you get back from a trip?", zh: '每次出远门回来，你第一顿最想吃什么？' },
-    { id: 'q360', cat: 'food', en: "Who's the best cook you know, and what's their signature dish?", zh: '你认识的人里谁的厨艺最好？招牌菜是什么？' }
+    { id: 'q360', cat: 'food', en: "Who's the best cook you know, and what's their signature dish?", zh: '你认识的人里谁的厨艺最好？招牌菜是什么？' },
+    { id: 'q361', cat: 'quick', en: "Window seat or aisle seat, and do you fight for it?", zh: '靠窗还是靠过道？你会为了座位争一争吗？' },
+    { id: 'q362', cat: 'quick', en: "Texting or voice messages, and which do you secretly skip?", zh: '打字还是发语音？哪一种你会偷偷跳过不听不看？' },
+    { id: 'q363', cat: 'quick', en: "Shower in the morning or at night?", zh: '早上洗澡还是晚上洗澡？' },
+    { id: 'q364', cat: 'quick', en: "Crispy noodles or soft noodles?", zh: '面要偏硬的还是偏软的？' },
+    { id: 'q365', cat: 'quick', en: "Front row at a concert or a comfy seat at the back?", zh: '看演唱会，你选最前排还是后面舒服的座位？' },
+    { id: 'q366', cat: 'quick', en: "Plan the trip or just follow along?", zh: '出去玩，你想当做攻略的，还是跟着走的？' },
+    { id: 'q367', cat: 'quick', en: "Big spoon or little spoon tonight?", zh: '今晚你想抱着我睡，还是被我抱着睡？' },
+    { id: 'q368', cat: 'quick', en: "Spicy hot pot broth or the mild side?", zh: '火锅你涮辣锅还是清汤锅？' },
+    { id: 'q369', cat: 'quick', en: "Early to the airport or just in time?", zh: '赶飞机你要早早到，还是卡着点到？' },
+    { id: 'q370', cat: 'quick', en: "Subtitles on or off, and why are you right?", zh: '看剧开字幕还是关字幕？凭什么说你是对的？' },
+    { id: 'q371', cat: 'quick', en: "Save the best bite for last or eat it first?", zh: '最好吃的那一口，你先吃还是留到最后？' },
+    { id: 'q372', cat: 'quick', en: "Cats or dogs, if we could only have one for life?", zh: '一辈子只能养一种的话，猫还是狗？' },
+    { id: 'q373', cat: 'quick', en: "Mountains or sea for our next day off?", zh: '下次放假，去看山还是去看海？' },
+    { id: 'q374', cat: 'quick', en: "Handwritten note or surprise snack?", zh: '手写小纸条和突然出现的小零食，你更想收到哪个？' },
+    { id: 'q375', cat: 'quick', en: "Blanket all to yourself or share one with a thief like me?", zh: '自己盖一床被子，还是跟我这个抢被子的人盖一床？' },
+    { id: 'q376', cat: 'quick', en: "Movie theater or couch with pajamas?", zh: '去电影院，还是穿着睡衣窝在沙发上看？' },
+    { id: 'q377', cat: 'quick', en: "Thousands of unread messages or a spotless inbox?", zh: '手机上几千条未读不管，还是必须清得干干净净？' },
+    { id: 'q378', cat: 'quick', en: "Pineapple on pizza, yes or no?", zh: '披萨上放菠萝，你能接受吗？' },
+    { id: 'q379', cat: 'quick', en: "Sweet tofu pudding or savory tofu pudding?", zh: '豆腐脑，甜的还是咸的？' },
+    { id: 'q380', cat: 'quick', en: "Sing in the shower or stay silent?", zh: '洗澡的时候你是唱歌派，还是安静派？' },
+    { id: 'q381', cat: 'quick', en: "Arcade date or karaoke date?", zh: '约会去电玩城，还是去唱歌？' },
+    { id: 'q382', cat: 'quick', en: "Full sugar, half sugar, or no sugar in your bubble tea?", zh: '奶茶你点全糖、半糖，还是无糖？' },
+    { id: 'q383', cat: 'quick', en: "Ask for directions or wander until we find it?", zh: '迷路的时候，你会问路，还是硬着头皮自己找？' },
+    { id: 'q384', cat: 'quick', en: "Fold the clothes right away or live out of the laundry pile?", zh: '衣服晒干了马上叠，还是堆在那里直接拿着穿？' },
+    { id: 'q385', cat: 'quick', en: "Cold pillow side or warm pillow side?", zh: '枕头你喜欢凉的那一面，还是暖的那一面？' },
+    { id: 'q386', cat: 'quick', en: "Take a hundred photos or just look with your eyes?", zh: '看到好风景，你会拍一百张照片，还是只用眼睛看？' },
+    { id: 'q387', cat: 'quick', en: "Claw machine or capsule toys, and who spends more?", zh: '抓娃娃还是扭蛋？我们俩谁花的钱更多？' },
+    { id: 'q388', cat: 'quick', en: "Read the instructions or start building and hope?", zh: '拼家具你会先看说明书，还是直接动手碰运气？' },
+    { id: 'q389', cat: 'quick', en: "Dumplings dipped in vinegar, soy sauce, or chili oil?", zh: '吃饺子蘸醋、酱油，还是辣椒油？' },
+    { id: 'q390', cat: 'quick', en: "Snooze five times or jump out of bed?", zh: '早上闹钟响了，你要再睡五次，还是马上起床？' },
+    { id: 'q391', cat: 'whatif', en: "What if we switched phones for a whole day: what would you be nervous about?", zh: '如果我们交换手机用一整天，你最紧张的是什么？' },
+    { id: 'q392', cat: 'whatif', en: "What if our pillows could record dreams: which of your dreams would you show me first?", zh: '如果枕头能把梦录下来，你会先给我放哪一个梦？' },
+    { id: 'q393', cat: 'whatif', en: "What if gravity switched off for ten minutes: what would you do with me?", zh: '如果地心引力突然消失十分钟，你想和我干什么？' },
+    { id: 'q394', cat: 'whatif', en: "What if you had to wear a costume to work tomorrow: who would you go as?", zh: '如果明天必须穿角色服装去上班或上学，你要扮成谁？' },
+    { id: 'q395', cat: 'whatif', en: "What if we found a mysterious door in our home: what do you hope is behind it?", zh: '如果家里突然多出一扇神秘的门，你希望门后是什么？' },
+    { id: 'q396', cat: 'whatif', en: "What if you were the last person in the world to remember one song: which would you save?", zh: '如果全世界只剩你记得一首歌，你想保住哪一首？' },
+    { id: 'q397', cat: 'whatif', en: "What if our zodiac animals had to live together: how would it go?", zh: '如果我们俩的生肖住在一起，日子会过成什么样？' },
+    { id: 'q398', cat: 'whatif', en: "What if you were given a statue in the park: what pose would you be in?", zh: '如果公园里要给你立一座雕像，你会摆什么姿势？' },
+    { id: 'q399', cat: 'whatif', en: "What if we had to survive a zombie movie together: who would mess up first?", zh: '如果我们掉进丧尸片里，谁会先拖后腿？' },
+    { id: 'q400', cat: 'whatif', en: "What if you could rename one everyday object: what would you call it?", zh: '如果你能给一样日常用品改名，你会改什么？叫什么？' },
+    { id: 'q401', cat: 'whatif', en: "What if every lie made your ears turn red: when would you have been caught lately?", zh: '如果一说谎耳朵就会变红，你最近哪次会露馅？' },
+    { id: 'q402', cat: 'whatif', en: "What if you could send one text to yourself five years ago: what would it say?", zh: '如果能给五年前的自己发一条短信，你会写什么？' },
+    { id: 'q403', cat: 'whatif', en: "What if we ran a tiny inn by a lake: which job would each of us have?", zh: '如果我们在湖边开一家小客栈，我们各自负责什么？' },
+    { id: 'q404', cat: 'whatif', en: "What if your pet could complain about you for one minute: what would it say?", zh: '如果你的宠物能吐槽你一分钟，它会说些什么？' },
+    { id: 'q405', cat: 'whatif', en: "What if the moon had one vending machine: what should it sell?", zh: '如果月球上只有一台自动贩卖机，里面应该卖什么？' },
+    { id: 'q406', cat: 'whatif', en: "What if you could swap voices with anyone for a day: whose would you take?", zh: '如果能和任何人换一天声音，你想换谁的？' },
+    { id: 'q407', cat: 'whatif', en: "What if we had to hide a treasure in our city: where would you put it?", zh: '如果要在我们的城市里藏一份宝藏，你会藏在哪里？' },
+    { id: 'q408', cat: 'whatif', en: "What if you were stuck in one app for a day: which one would you survive best?", zh: '如果你被困在一个手机应用里一整天，你希望是哪一个？' },
+    { id: 'q409', cat: 'whatif', en: "What if our furniture held a meeting about us: what would they vote to change?", zh: '如果家里的家具开会讨论我们，它们会投票要求改什么？' },
+    { id: 'q410', cat: 'whatif', en: "What if you could taste colors: what would your favorite one taste like?", zh: '如果颜色能尝出味道，你最喜欢的颜色会是什么味？' },
+    { id: 'q411', cat: 'whatif', en: "What if we could only communicate by drawing for a day: would we survive?", zh: '如果一整天只能靠画画交流，我们能撑得下去吗？' },
+    { id: 'q412', cat: 'whatif', en: "What if you won a year's supply of one thing: what would you choose?", zh: '如果能中奖得到一整年用不完的某样东西，你选什么？' },
+    { id: 'q413', cat: 'whatif', en: "What if a fortune teller could answer just one question: would you ask, and what?", zh: '如果算命先生只能准确回答一个问题，你会问吗？问什么？' },
+    { id: 'q414', cat: 'whatif', en: "What if we were tiny figures in a snow globe: what scene would be around us?", zh: '如果我们是水晶球里的两个小人，周围是什么场景？' },
+    { id: 'q415', cat: 'whatif', en: "What if you had a button that plays applause: when would you press it for me?", zh: '如果你有一个会播放掌声的按钮，你会在什么时候为我按下？' },
+    { id: 'q416', cat: 'whatif', en: "What if our weekend were a level in a game: what would the final boss be?", zh: '如果我们的周末是游戏里的一关，最后的大魔王是什么？' },
+    { id: 'q417', cat: 'whatif', en: "What if you could borrow any animal's ability for a day: which would you pick?", zh: '如果能借用一种动物的本领一天，你会借谁的？' },
+    { id: 'q418', cat: 'whatif', en: "What if an ancient emperor visited our home: what would amaze him most?", zh: '如果有位古代皇帝来我们家做客，最让他吃惊的会是什么？' },
+    { id: 'q419', cat: 'whatif', en: "What if you wrote the message in a fortune cookie for me: what would it say?", zh: '如果由你来写我那块幸运饼干里的纸条，上面会写什么？' },
+    { id: 'q420', cat: 'whatif', en: "What if we could add one secret room to any building in the world: where would it be?", zh: '如果能在世界上任何一栋建筑里加一间密室，你会加在哪里？' },
+    { id: 'q421', cat: 'holiday', en: "What's the best part of a long holiday: going out, coming home, or doing nothing?", zh: '放长假最幸福的是出去玩、回家，还是什么都不干？' },
+    { id: 'q422', cat: 'holiday', en: "What's one thing from our latest holiday together that you want to do again?", zh: '我们最近一次一起过的假期里，有什么事你还想再来一次？' },
+    { id: 'q423', cat: 'holiday', en: "Which holiday dish would you be sad to miss every year?", zh: '哪道过节必吃的菜，少了它你会觉得不像过节？' },
+    { id: 'q424', cat: 'holiday', en: "What's the funniest thing a relative has ever asked you at a family gathering?", zh: '家庭聚会上，亲戚问过你最好笑的问题是什么？' },
+    { id: 'q425', cat: 'holiday', en: "If you made the rules for gift giving, what would the first rule be?", zh: '如果送礼物的规矩由你来定，第一条是什么？' },
+    { id: 'q426', cat: 'holiday', en: "What's the strangest gift you've ever received?", zh: '你收到过最奇怪的礼物是什么？' },
+    { id: 'q427', cat: 'holiday', en: "Which festival would you most like to spend with me somewhere we've never been?", zh: '哪个节日，你最想和我在一个没去过的地方过？' },
+    { id: 'q428', cat: 'holiday', en: "How long do holiday decorations get to stay up before it becomes embarrassing?", zh: '过节的装饰最多能挂多久，才不算丢人？' },
+    { id: 'q429', cat: 'holiday', en: "What did you do with your red envelope money as a kid, and did you really get to keep it?", zh: '小时候的压岁钱你都怎么花？真的归你自己吗？' },
+    { id: 'q430', cat: 'holiday', en: "Which holiday would you happily celebrate twice a year?", zh: '哪个节日，你愿意一年过两次？' },
+    { id: 'q431', cat: 'holiday', en: "What's your role at a family party: cook, talker, snacker, or the one hiding with a phone?", zh: '家庭聚会上你是做饭的、聊天的、吃零食的，还是躲起来玩手机的？' },
+    { id: 'q432', cat: 'holiday', en: "What's the first thing that makes you feel a holiday has really started?", zh: '什么时候你才会觉得，假期真的开始了？' },
+    { id: 'q433', cat: 'holiday', en: "If we designed our own greeting card this year, what would be on the front?", zh: '如果今年我们自己设计一张贺卡，封面上画什么？' },
+    { id: 'q434', cat: 'holiday', en: "What's a New Year's resolution you've quietly given up on more than once?", zh: '有什么新年计划，你已经悄悄放弃过不止一次了？' },
+    { id: 'q435', cat: 'holiday', en: "What's your survival trick for the first day back after a holiday?", zh: '假期结束后的第一天，你有什么续命的办法？' },
+    { id: 'q436', cat: 'fun', en: "Which of us would last longer in a silent library, and who would laugh first?", zh: '在必须安静的图书馆里，我们俩谁能撑得更久？谁会先笑场？' },
+    { id: 'q437', cat: 'fun', en: "If you had to describe our relationship using only three emojis, which would you choose?", zh: '只用三个表情来形容我们的关系，你会选哪三个？' },
+    { id: 'q438', cat: 'fun', en: "What would you put in a survival kit made especially for dating me?", zh: '如果要做一个和我谈恋爱专用的急救包，你会放些什么？' },
+    { id: 'q439', cat: 'fun', en: "Which of my outfits should have its own fan club?", zh: '我的哪一套衣服值得拥有自己的粉丝团？' },
+    { id: 'q440', cat: 'fun', en: "What's the most dramatic way you could announce that dinner is ready?", zh: '你能想到的最戏剧化的喊我吃饭的方式是什么？' },
+    { id: 'q441', cat: 'fun', en: "If you gave out a trophy for something tiny I'm the best at, what would it say?", zh: '如果给我颁一个小事冠军奖杯，上面会刻什么字？' },
+    { id: 'q442', cat: 'fun', en: "What's the worst pickup line you can come up with for me right now?", zh: '现在马上想一句最土的情话，你会对我说什么？' },
+    { id: 'q443', cat: 'fun', en: "Which household appliance has a personality closest to yours?", zh: '家里哪样电器的性格最像你？' },
+    { id: 'q444', cat: 'fun', en: "If we had to win a three-legged race, what would our strategy be?", zh: '如果我们必须赢下一场两人三足比赛，你的战术是什么？' },
+    { id: 'q445', cat: 'fun', en: "What would be the title of a self-help book written by me?", zh: '如果我写一本人生指南，书名会叫什么？' },
+    { id: 'q446', cat: 'fun', en: "Which game would you challenge me to if the loser had to do the dishes for a week?", zh: '如果输的人要洗一周的碗，你会挑哪个游戏跟我比？' },
+    { id: 'q447', cat: 'fun', en: "What's a sound you can imitate surprisingly well?", zh: '有什么声音，你模仿得出奇地像？' },
+    { id: 'q448', cat: 'fun', en: "If you could put one sticker on my forehead for a day, what would it say?", zh: '如果能在我额头上贴一天贴纸，你想写什么？' },
+    { id: 'q449', cat: 'fun', en: "Which of us would make the better spy, and what would give the other one away?", zh: '我们俩谁更适合当间谍？另一个会因为什么暴露？' },
+    { id: 'q450', cat: 'fun', en: "If our group chat with just the two of us had a name, what should it be?", zh: '如果给我们俩的聊天窗口起个名字，应该叫什么？' }
   ];
 
   // Weather for how the week felt, best first.
@@ -479,7 +572,9 @@
   // How many items a rotation goes through, from which day on. Append-only like BANK and WEEKLY: questions added
   // later only join from their own row's day, so every day before it keeps its question. After appending to BANK,
   // add a row for a day still to come, e.g. { from: '2027-03-01', size: BANK.length }.
-  const BANK_SIZES = [{ from: '2026-01-01', size: 360 }];
+  // `since` (a day): the row's first cycle then asks the added questions every other day, with the ones not asked
+  // since that day in between, and only then the ones already asked.
+  const BANK_SIZES = [{ from: '2026-01-01', size: 360 }, { from: '2027-01-11', size: 450, since: '2026-09-27' }];
   const WEEKLY_SIZES = [{ from: '2026-01-05', size: 26 }]; // rows start on a Monday
   const heads = new WeakMap(); // per table and row: what the row before showed in its last slots
   // index for time t (a day, or a week's Monday): the last row whose from <= t (the first row before that), slots
@@ -494,7 +589,22 @@
       if (!got.has(r)) got.set(r, new Set(Array.from({ length: Math.min(maxGap, Math.floor(L / 3)) }, (_, k) => rotate(from - (k + 1) * step, table, step, maxGap, salt))));
       before = got.get(r);
     }
+    const since = r && parse(table[r].since);
+    if (since && cycle === 0) return freshOrder(table, r, step, maxGap, salt)[n];
+    if (since && cycle === 1) before = new Set(freshOrder(table, r, step, maxGap, salt).slice(L - Math.min(maxGap, Math.floor(L / 3))));
     return orderFor(cycle, L, maxGap, salt, before)[((n % L) + L) % L];
+  }
+  const fresh = new WeakMap(); // row -> the order of its first cycle
+  function freshOrder(table, r, step, maxGap, salt) {
+    const row = table[r];
+    if (!fresh.has(row)) {
+      const from = parse(row.from), old = table[r - 1].size, asked = []; // oldest first, each at its last time
+      for (let t = parse(row.since); t < from; t += step) { const i = rotate(t, table, step, maxGap, salt), at = asked.indexOf(i); if (at >= 0) asked.splice(at, 1); asked.push(i); }
+      const all = shuffled(0, row.size, salt), been = new Set(asked), added = all.filter(i => i >= old), rest = all.filter(i => i < old && !been.has(i)), order = [];
+      while (added.length || rest.length) { if (added.length) order.push(added.shift()); if (rest.length) order.push(rest.shift()); }
+      fresh.set(row, [...order, ...asked]);
+    }
+    return fresh.get(row);
   }
   const bankIndex = (iso, table = BANK_SIZES) => { const t = parse(iso); return t === null ? null : rotate(t, table, DAY, 30, DAILY_SALT); };
 

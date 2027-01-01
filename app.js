@@ -122,8 +122,9 @@
     message: null, undo: null, undoText: null, showUndo: false, messageTimer: null,
     confirm: null, // key of a two-step delete button
     memory: 0, highlight: null, busy: false, tearView: 0, heroImages: {}, editCaption: false, newEntryOpen: false,
-    pages: { diary: 1, todo: 1, wishlist: 1, album: 1, special: 1, questions: 1 },
-    album: 'all', albumForm: '', albumDraft: '', questionOpen: false, editingAnswer: null
+    pages: { diary: 1, todo: 1, wishlist: 1, album: 1, special: 1, questions: 1, catchup: 1 },
+    album: 'all', albumForm: '', albumDraft: '', questionOpen: false, editingAnswer: null,
+    catchOpen: false, catchRow: '', catchFilter: 'all', catchSeen: new Set()
   };
   // work in progress, counted per form, so one upload finishing never re-enables another form's buttons
   // (ui.busy is left to the profile picture)
@@ -399,7 +400,7 @@
   }
   function partnerAnswerCell(date) {
     const key = partnerKey(), theirs = answerOf(date, key);
-    if (!theirs) return `<div class="cc-q-answer cc-q-waiting ${key}"><div class="cc-q-row">${answerHead(key)}</div><p class="cc-small">${date < qDay() ? 'No answer that day.' : 'Hasn’t answered yet.'}</p></div>`;
+    if (!theirs) return `<div class="cc-q-answer cc-q-waiting ${key}"><div class="cc-q-row">${answerHead(key)}</div><p class="cc-small">Hasn’t answered yet.</p></div>`;
     // the partner's text never reaches the page until you have answered too
     if (!answerOf(date, ui.me)) return `<div class="cc-q-answer cc-q-locked ${key}"><div class="cc-q-row">${answerHead(key)}</div><p>${emojiHtml('🔒')} ${esc(PEOPLE[key])} answered. Answer to unlock.</p></div>`;
     return `<div class="cc-q-answer ${key}"><div class="cc-q-row">${answerHead(key)}</div><p class="cc-feed-text">${esc(theirs.text)}</p></div>`;
@@ -424,20 +425,21 @@
     heldDay = held && held !== date && (!answerOf(held, ui.me) || ui.editingAnswer === held) && ((a && body.contains(a) && a.closest('[data-question-form]')) || String(questionDrafts[held] || '').trim()) ? held : null;
     if (heldDay) { const cell = body.querySelector('[data-q-partner]'); if (cell) cell.innerHTML = partnerAnswerCell(heldDay); return; }
     body.dataset.key = key;
-    body.innerHTML = `<div class="cc-memory-label cc-q-head"><span>${esc(niceDate(date, { weekday: 'short', month: 'short', day: 'numeric' }).toUpperCase())}</span>${mine ? '<span aria-hidden="true">✧ ♡</span>' : '<span class="cc-q-new">NEW</span>'}</div>${questionHtml(q)}${qaBlock(date)}<div class="cc-plan-actions"><button type="button" class="cc-button" data-question-open="past">Past questions</button><button type="button" class="cc-button" data-question-open="ask">Ask ${esc(PEOPLE[partnerKey()])} a question</button></div>`;
+    body.innerHTML = `<div class="cc-memory-label cc-q-head"><span>${esc(niceDate(date, { weekday: 'short', month: 'short', day: 'numeric' }).toUpperCase())}</span>${mine ? '<span aria-hidden="true">✧ ♡</span>' : '<span class="cc-q-new">NEW</span>'}</div>${questionHtml(q)}${qaBlock(date)}<div class="cc-plan-actions"><button type="button" class="cc-button" data-question-open="past">Past questions</button><button type="button" class="cc-button" data-catch-open>catch up (${catchUpIds().length})</button><button type="button" class="cc-button" data-question-open="ask">Ask ${esc(PEOPLE[partnerKey()])} a question</button></div>`;
   }
   let heldDay = null, heldWeek = null; // still on the home card after midnight (see renderQuestion), so not in the archive yet
   // an answer or check-in typed but not sent for a day that is over waits here, so it can still be sent
   const unsentDays = () => Object.keys(questionDrafts).filter(d => String(questionDrafts[d] || '').trim() && !answerOf(d, ui.me));
   const unsentWeeks = () => Object.keys(checkinDrafts).filter(w => (checkinDrafts[w].mood || checkinDrafts[w].text.trim()) && !checkinOf(w, ui.me));
-  function questionArchive() {
+  function pastQuestionDays() {
     const day = qDay();
     const days = [...data.answers.map(a => a.date), ...Q.schedule(data.questions).map(s => s.on), ...unsentDays()].filter(d => validDay(d || '') && d >= Q.BANK_SIZES[0].from);
     // every day since the first question either of you saw, so a day neither of you answered is still there to answer late
     const first = [...days, ...data.checkins.map(c => c.week).filter(w => validDay(w || '') && w >= Q.BANK_SIZES[0].from)].sort()[0];
     if (first) for (let d = first; d < day; d = shiftDay(d, 1)) days.push(d);
-    return withCheckinWeeks([...new Set(days)].filter(d => d < day && d !== heldDay).sort().reverse().map(id => ({ id })));
+    return [...new Set(days)].filter(d => d < day).sort().reverse();
   }
+  const questionArchive = () => withCheckinWeeks(pastQuestionDays().filter(d => d !== heldDay).map(id => ({ id })));
   function renderQuestionDialog() {
     const dlg = $('[data-question-dialog]');
     if (!ui.questionOpen || !ui.me) { if (dlg.open) dlg.close(); return; }
@@ -461,6 +463,68 @@
     if (!dlg.open) dlg.showModal?.() ?? dlg.setAttribute('open', '');
     if (target === 'ask') $('[data-planner-form="ask"] textarea')?.focus();
     else $(day ? archiveAnchor(day) : '#cc-q-past')?.scrollIntoView({ block: 'start' });
+  }
+  // ---------- catch up: every question still waiting for your answer, folded to one line each ----------
+  const answeredBy = (id, key) => !!(isWeekItem(id) ? checkinOf(id.slice(3), key) : answerOf(id, key));
+  // today's question and this week's check-in too; a past week only when the other person checked in (or you started to)
+  function catchUpIds() {
+    const answered = new Set(data.answers.map(a => a.id)), checked = new Set(data.checkins.map(c => c.id)); // looked up once: this runs on every Home render
+    const weeks = [thisWeek(), ...data.checkins.map(c => c.week), ...unsentWeeks()].filter(w => validDay(w || '') && Q.weekOf(w) === w && w <= thisWeek());
+    return [qDay(), ...pastQuestionDays(), ...new Set(weeks.map(w => 'wk:' + w))].filter(id => !(isWeekItem(id) ? checked.has(`${id.slice(3)}:${ui.me}`) : answered.has(`${id}:${ui.me}`)));
+  }
+  const catchAt = id => (isWeekItem(id) ? id.slice(3) + '~' : id), catchSort = ids => [...ids].sort((a, b) => (catchAt(a) < catchAt(b) ? 1 : -1));
+  const CATCH_FILTERS = { all: () => true, partner: id => answeredBy(id, partnerKey()), neither: id => !answeredBy(id, partnerKey()) };
+  function catchUpList() { // what you answer while the page is open stays in its place, so the unlocked answer can be read
+    for (const id of catchUpIds()) ui.catchSeen.add(id);
+    return catchSort(ui.catchSeen).filter(CATCH_FILTERS[ui.catchFilter]).map(id => ({ id }));
+  }
+  function catchUpRow(id) {
+    const week = isWeekItem(id) && id.slice(3), q = week ? checkinPromptFor(week) : questionFor(id), open = ui.catchRow === id, done = answeredBy(id, ui.me), partner = esc(PEOPLE[partnerKey()]);
+    const when = week ? 'Week of ' + niceDate(week, { month: 'short', day: 'numeric' }) : id === qDay() ? 'Today' : `${+id.slice(8)} ${niceDate(id, { weekday: 'short' })}`;
+    const draft = week ? checkinDrafts[week]?.mood || checkinDrafts[week]?.text.trim() : String(questionDrafts[id] || '').trim();
+    const tags = [done ? '<span class="cc-cu-tag cc-cu-done">✓ Answered</span>' : '', !done && draft ? '<span class="cc-cu-tag">✎ Draft</span>' : '', !done && answeredBy(id, partnerKey()) ? `<span class="cc-cu-tag cc-cu-lock">${emojiHtml('🔒')} ${partner} answered</span>` : ''].join('');
+    const text = q?.cat === 'custom' ? `<span class="cc-cu-text">${esc(q.text)}</span>` : `<span class="cc-cu-text">${esc(q?.en || '')}</span><span class="cc-cu-zh" lang="zh-CN">${esc(q?.zh || '')}</span>`;
+    const cat = Q.CATEGORIES[q?.cat] || Q.CATEGORIES.fun;
+    return `<article class="cc-cu-item${open ? ' cc-cu-open' : ''}${done ? ' cc-cu-answered' : ''}" data-catch-item="${esc(id)}"><button type="button" class="cc-cu-row" data-catch-row="${esc(id)}" aria-expanded="${open}"><span class="cc-cu-meta"><b>${esc(when)}</b><span>${esc(cat.en)} · <span lang="zh-CN">${esc(cat.zh)}</span>${q?.cat === 'custom' && q.by ? ` · asked by ${esc(q.by)}` : ''}</span>${tags}</span>${text}</button>${open ? `<div class="cc-cu-body">${week ? checkinBlock(week) : qaBlock(id)}${done && catchNext(id) ? '<button type="button" class="cc-button" data-catch-next>Next question ›</button>' : ''}</div>` : ''}</article>`;
+  }
+  function catchNext(after) { // the next unanswered one below, or from the top again
+    const ids = catchUpList().map(x => x.id), at = ids.indexOf(after);
+    return [...ids.slice(at + 1), ...ids.slice(0, at + 1)].find(id => !answeredBy(id, ui.me)) || '';
+  }
+  function renderCatchUp() {
+    const dlg = $('[data-catch-dialog]');
+    if (!ui.catchOpen || !ui.me) { if (dlg.open) dlg.close(); return; }
+    const a = document.activeElement;
+    if (passive && a && dlg.contains(a) && (a.matches('input, textarea') || a.closest('[data-checkin-form], [data-question-form]'))) return;
+    const left = catchUpIds(), theirs = left.filter(CATCH_FILTERS.partner).length, partner = PEOPLE[partnerKey()];
+    const counts = { all: left.length, partner: theirs, neither: left.length - theirs }, labels = { all: 'All', partner: partner + ' answered', neither: 'Neither of us' };
+    const page = pageList('catchup', catchUpList());
+    let month = '';
+    const rows = page.items.map(({ id }) => {
+      const m = niceDate(isWeekItem(id) ? id.slice(3) : id, { month: 'long', year: 'numeric' }), head = m === month ? '' : `<h3 class="cc-q-sub cc-cu-month">${esc(m)}</h3>`;
+      month = m; return head + catchUpRow(id);
+    }).join('');
+    const none = left.length ? 'Nothing here. Try another filter.' : 'All caught up ♡ 都答完啦';
+    dlg.innerHTML = `<section class="cc-window"><div class="cc-bar"><span>? CATCH UP · 补答</span><button type="button" class="cc-min" data-catch-close aria-label="Close">×</button></div><div class="cc-body"><div class="cc-cu-top"><p class="cc-small">${left.length ? `<b>${left.length}</b> to answer. Tap one to open it.` : 'Nothing waiting for you.'}</p>${left.length > 1 ? '<button type="button" class="cc-button" data-catch-random>Pick one for me</button>' : ''}</div><div class="cc-filter-row" role="group" aria-label="Show">${Object.keys(labels).map(k => `<button type="button" class="cc-button" data-catch-filter="${k}" aria-pressed="${ui.catchFilter === k}">${esc(labels[k])} (${counts[k]})</button>`).join('')}</div><div data-page-list="catchup">${rows || `<p class="cc-empty-plan">${none}</p>`}</div>${pageNav('catchup', page)}</div></section>`;
+  }
+  function openCatchUp(open) {
+    ui.catchOpen = open;
+    if (open) { ui.catchSeen = new Set(); ui.catchRow = ''; ui.catchFilter = 'all'; ui.pages.catchup = 1; }
+    render();
+    const dlg = $('[data-catch-dialog]');
+    if (open && !dlg.open) { dlg.showModal?.() ?? dlg.setAttribute('open', ''); dlg.scrollTop = 0; }
+  }
+  function openCatchRow(id, write = false) { // write: straight to the answer box, for "Next question" and "Pick one for me"
+    ui.catchRow = id;
+    if (id) ui.pages.catchup = pageForItem(catchUpList(), id);
+    keepFocus(render);
+    const item = id && $(`[data-catch-item="${id}"]`); if (!item) return;
+    if (write) (item.querySelector('form textarea') || item.querySelector('button'))?.focus({ preventScroll: true });
+    item.scrollIntoView({ block: write ? 'start' : 'nearest' });
+  }
+  function catchChip() { // on Home only while something older than today is waiting
+    const ids = catchUpIds(), n = ids.length, old = ids.some(id => id !== qDay() && id !== 'wk:' + thisWeek());
+    return old ? `<button type="button" data-catch-open>? ${n} to catch up</button>` : '';
   }
   function showTodayQuestion() {
     if (ui.collapsed.delete('question')) ls.set('collapsed', [...ui.collapsed]);
@@ -579,7 +643,7 @@
     } else if (ds.checkinEdit) {
       const mine = checkinOf(ds.checkinEdit, ui.me); if (!mine) return;
       editingCheckin = ds.checkinEdit; checkinDrafts[ds.checkinEdit] = { mood: Number(mine.mood) || 0, text: mine.text || '' };
-      render(); $(`[data-checkin-form="${ds.checkinEdit}"] textarea`)?.focus();
+      const box = el.closest('dialog') || root; render(); box.querySelector(`[data-checkin-form="${ds.checkinEdit}"] textarea`)?.focus();
     } else if (ds.checkinCancel) { delete checkinDrafts[ds.checkinCancel]; dropDraft('checkin', ds.checkinCancel); editingCheckin = null; render(); }
   });
 
@@ -1409,7 +1473,7 @@
     $('[data-user-icon]').className = 'cc-user-icon ' + (ui.me || '');
     applyTheme();
     const ws = weekStart(today), weekCount = Array.from({ length: 7 }, (_, i) => dayEvents(shiftDay(ws, i)).length).reduce((a, b) => a + b, 0);
-    $('[data-hero-stats]').innerHTML = `<button type="button" data-hero="week">▦ ${weekCount} this week</button><button type="button" data-go="diary">✎ ${data.diary.length} diary</button><button type="button" data-go="album">▧ ${data.photos.length} photos</button>${ui.me && A ? achChip() : ''}`;
+    $('[data-hero-stats]').innerHTML = `<button type="button" data-hero="week">▦ ${weekCount} this week</button><button type="button" data-go="diary">✎ ${data.diary.length} diary</button><button type="button" data-go="album">▧ ${data.photos.length} photos</button>${ui.me && A ? achChip() : ''}${ui.me ? catchChip() : ''}`;
     const anniv = data.dates.filter(d => d.kind === 'anniversary' && d.date <= today).sort((a, b) => a.date.localeCompare(b.date))[0];
     renderTearpad(anniv);
     renderHeroCaption();
@@ -1485,15 +1549,15 @@
     ime = null; imeWaiting = false;
     const a = document.activeElement, fa = a && root.contains(a) ? a.closest('form') : null, spot = focusSpot();
     const formAttr = fa && ['data-planner-form', 'data-comment-form', 'data-diary-form', 'data-diary-search', 'data-album-form', 'data-question-form', 'data-checkin-form', 'data-caption-form'].find(n => fa.hasAttribute(n));
-    const keep = formAttr ? { sel: `[${formAttr}="${CSS.escape(fa.getAttribute(formAttr))}"]`, name: a.name, start: a.selectionStart, end: a.selectionEnd } : null;
+    const keep = formAttr ? { box: fa.closest('dialog') || root, sel: `[${formAttr}="${CSS.escape(fa.getAttribute(formAttr))}"]`, name: a.name, start: a.selectionStart, end: a.selectionEnd } : null;
     const on = p => ui.page === p; // only the page on screen is rebuilt; the others are rebuilt when you go to them
     const parts = [renderChrome, on('home') && renderCalendar, renderSpecialDays, on('home') && renderQuestion, renderStatus,
       on('todo') && renderTodo, on('wishlist') && renderWishlist, on('diary') && renderDiary, on('album') && renderAlbum,
-      renderQuestionDialog, renderAchievementsDialog, renderMessage, decorateStaticWindows, renderBadges];
+      renderQuestionDialog, renderCatchUp, renderAchievementsDialog, renderMessage, decorateStaticWindows, renderBadges];
     for (const part of parts) if (part) try { part(); } catch (err) { console.error(err); } // odd synced data that trips one part leaves the rest (and the photo pickers) working
     root.querySelectorAll('input[type=file]').forEach(f => { f.onchange ||= filesPicked; });
     if (keep?.name) {
-      const el = $(keep.sel)?.elements[keep.name];
+      const el = keep.box.querySelector(keep.sel)?.elements[keep.name];
       if (el && el !== a && el.focus) { el.focus({ preventScroll: true }); try { if (keep.start != null) el.setSelectionRange(keep.start, keep.end); } catch {} }
     }
     refocus(spot);
@@ -1749,11 +1813,17 @@
     if (ds.inboxFilter) { ui.inboxFilter = ds.inboxFilter; keepFocus(renderInbox); return; }
     if (ds.inboxGo) { goToMessage(ds.inboxGo); return; }
     if (ds.questionOpen) { openQuestions(true, ds.questionOpen); return; }
+    if (el.hasAttribute('data-catch-open')) { openCatchUp(true); return; }
+    if (el.hasAttribute('data-catch-close')) { openCatchUp(false); return; }
+    if (ds.catchRow) { openCatchRow(ui.catchRow === ds.catchRow ? '' : ds.catchRow); return; }
+    if (ds.catchFilter) { ui.catchFilter = ds.catchFilter; ui.catchRow = ''; ui.pages.catchup = 1; keepFocus(render); return; }
+    if (el.hasAttribute('data-catch-next')) { openCatchRow(catchNext(ui.catchRow), true); return; }
+    if (el.hasAttribute('data-catch-random')) { const ids = catchUpList().map(x => x.id).filter(id => id !== ui.catchRow && !answeredBy(id, ui.me)); if (ids.length) openCatchRow(ids[Math.floor(Math.random() * ids.length)], true); return; }
     if (el.hasAttribute('data-ach-open')) { openAchievements(true); return; }
     if (el.hasAttribute('data-ach-close')) { openAchievements(false); return; }
     if (ds.achGo) { const a = achievements().find(x => x.id === ds.achGo), t = a && achTarget(a); openAchievements(false); if (t) goToTarget(t); return; }
     if (el.hasAttribute('data-question-close')) { openQuestions(false); return; }
-    if (ds.answerEdit) { const mine = answerOf(ds.answerEdit, ui.me); if (mine) { ui.editingAnswer = ds.answerEdit; questionDrafts[ds.answerEdit] = mine.text; render(); $(`[data-question-form="${ds.answerEdit}"] textarea`)?.focus(); } return; }
+    if (ds.answerEdit) { const mine = answerOf(ds.answerEdit, ui.me); if (mine) { ui.editingAnswer = ds.answerEdit; questionDrafts[ds.answerEdit] = mine.text; const box = el.closest('dialog') || root; render(); box.querySelector(`[data-question-form="${ds.answerEdit}"] textarea`)?.focus(); } return; }
     if (ds.answerCancel) { delete questionDrafts[ds.answerCancel]; dropDraft('answer', ds.answerCancel); ui.editingAnswer = null; render(); return; }
     if (el.hasAttribute('data-enable-badge')) { Promise.resolve(Notification.requestPermission()).catch(() => {}).finally(() => { iconBadge = -1; render(); }); return; }
     if (ds.me) { ui.me = ds.me; ls.set('me', ds.me); loadDrafts(); render(); return; }
@@ -1899,6 +1969,8 @@
   $('[data-comment-confirm-dialog]').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
   $('[data-question-dialog]').addEventListener('close', () => { if (ui.questionOpen) { ui.questionOpen = false; render(); } });
   $('[data-question-dialog]').addEventListener('click', e => { if (e.target === e.currentTarget) openQuestions(false); });
+  $('[data-catch-dialog]').addEventListener('close', () => { if (ui.catchOpen) { ui.catchOpen = false; render(); } });
+  $('[data-catch-dialog]').addEventListener('click', e => { if (e.target === e.currentTarget) openCatchUp(false); });
   $('[data-ach-dialog]').addEventListener('close', () => { if (ui.achOpen) { ui.achOpen = false; ui.achFresh = null; render(); } $('[data-ach-open]')?.focus({ preventScroll: true }); });
   $('[data-ach-dialog]').addEventListener('click', e => { if (e.target === e.currentTarget) openAchievements(false); });
   let shownDay = currentDay(); // after midnight: new question, fresh "today" for the calendar and countdowns
